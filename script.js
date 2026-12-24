@@ -1,533 +1,432 @@
 
-const $ = s => document.querySelector(s);
-const $$ = s => [...document.querySelectorAll(s)];
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
 
-const el = (tag, props = {}, ...kids) => {
-  const e = Object.assign(document.createElement(tag), props);
-  e.append(...kids);
-  return e;
+let content = {};
+let currentPage = 1;
+let musicPlaying = false;
+
+const mediaURL = (filename) => {
+  if (!filename) return "";
+  return new URL(filename, document.baseURI).href;
 };
 
-let C = {};
-let order = [];
-let page = 0;
-let first = 0;
-let galleryTimer;
-
-// MEDIA URL
-const mediaURL = path => {
-  if (!path) return '';
-  return new URL(path, document.baseURI).href;
-};
-
-// NAVIGATION
-const show = i => {
-  page = Math.max(0, Math.min(order.length - 1, i));
-
-  $$('section').forEach(s =>
-    s.classList.toggle('on', s.id === 's' + order[page])
-  );
-
-  $('#bar').max = order.length;
-  $('#bar').value = page + 1;
-
-  $('#prev').hidden = page === 0;
-  $('nav .next').hidden = page === order.length - 1;
-
-  $('#video').pause();
-
-  window.scrollTo(0, 0);
-};
-
-// IMAGE LOADING
-function loadImage(img, path) {
-  if (!path) {
-    img.hidden = true;
-    return;
-  }
-
-  img.hidden = false;
-
-  img.onerror = () => {
-    console.error('IMAGE FAILED:', path);
-    img.classList.add('media-missing');
-  };
-
-  img.onload = () => {
-    img.classList.remove('media-missing');
-  };
-
-  img.src = mediaURL(path);
-}
-
-// GALLERY
-function photos() {
-  const list = C.photos || [];
-  const gallery = $('#gallery');
-
-  gallery.textContent = '';
-
-  if (!list.length) {
-    gallery.textContent = 'Our memories will appear here ❤️';
-    return;
-  }
-
-  for (let i = 0; i < Math.min(4, list.length); i++) {
-    const item = list[(first + i) % list.length];
-
-    const [src, caption = ''] =
-      item.split('|').map(v => v.trim());
-
-    const img = el('img', {
-      alt: caption || 'Our memory',
-      loading: 'lazy'
-    });
-
-    loadImage(img, src);
-
-    const figure = el(
-      'figure',
-      { className: 'polaroid', tabIndex: 0 },
-      img,
-      el('figcaption', { textContent: caption })
-    );
-
-    const open = () => {
-      if (!img.src || img.classList.contains('media-missing')) return;
-
-      $('#viewer img').src = img.src;
-      $('#viewer p').textContent = caption;
-      $('#viewer').showModal();
-    };
-
-    figure.onclick = open;
-
-    figure.onkeydown = e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        open();
-      }
-    };
-
-    gallery.append(figure);
+function setText(id, value) {
+  const element = document.getElementById(id);
+  if (element && value !== undefined && value !== null) {
+    element.textContent = value;
   }
 }
 
-// VIDEO LOADER
-function loadVideo() {
-  const video = $('#video');
-  const videoError = $('#videoError');
+function showPage(number) {
+  const target = document.getElementById(`page${number}`);
+  if (!target) return;
 
-  videoError.hidden = true;
-  video.pause();
+  $$(".page").forEach(page => page.classList.remove("active"));
+  target.classList.add("active");
+  currentPage = number;
 
-  video.removeAttribute('src');
-  video.removeAttribute('poster');
+  window.scrollTo({ top: 0, behavior: "smooth" });
 
-  video.load();
-
-  if (!C.video) {
-    videoError.textContent = 'No video filename provided in content.json.';
-    videoError.hidden = false;
-    return;
+  if (number === 5) {
+    $("#letterPaper")?.classList.remove("show");
+    $("#env")?.classList.remove("opened");
   }
-
-  if (C.poster) {
-    video.poster = mediaURL(C.poster);
-  }
-
-  const videoPath = mediaURL(C.video);
-
-  console.log('Loading video:', videoPath);
-
-  video.onerror = () => {
-    const error = video.error;
-
-    const messages = {
-      1: 'Video loading was cancelled.',
-      2: 'Network error. Check the video URL and GitHub Pages.',
-      3: 'Video decoding failed. Convert to H.264 MP4.',
-      4: 'Video format or URL is not supported.'
-    };
-
-    videoError.textContent =
-      (messages[error?.code] || 'Unknown video error') +
-      ' File: ' + C.video;
-
-    videoError.hidden = false;
-
-    console.error('VIDEO ERROR:', {
-      code: error?.code,
-      message: error?.message,
-      url: video.currentSrc
-    });
-  };
-
-  video.onloadedmetadata = () => {
-    console.log('VIDEO METADATA LOADED');
-    console.log('Duration:', video.duration);
-    console.log('Resolution:', video.videoWidth, video.videoHeight);
-
-    videoError.hidden = true;
-  };
-
-  video.oncanplay = () => {
-    console.log('VIDEO READY TO PLAY');
-    videoError.hidden = true;
-  };
-
-  video.src = videoPath;
-  video.load();
 }
 
-// MUSIC LOADER
-function loadMusic() {
-  const audio = $('#audio');
+function loadText() {
+  const keys = [
+    "h1", "name", "intro", "open", "h2", "welcome", "closing",
+    "h3", "memories", "h4", "story", "h6", "videoText",
+    "h7", "always", "h8", "guess", "hint", "h9", "future",
+    "futureCaption", "h10", "final", "love", "finale",
+    "holidays", "h12", "end"
+  ];
 
-  audio.pause();
-  audio.removeAttribute('src');
-  audio.load();
+  keys.forEach(key => {
+    const element = document.getElementById(key);
+    if (!element || content[key] === undefined) return;
 
-  if (!C.music) {
-    console.warn('No music file specified.');
-    return;
-  }
-
-  audio.src = mediaURL(C.music);
-  audio.load();
-
-  audio.onerror = () => {
-    console.error('MUSIC ERROR:', {
-      file: C.music,
-      url: audio.currentSrc,
-      code: audio.error?.code
-    });
-  };
-}
-
-// MAIN CONTENT
-async function initialize() {
-  try {
-    const response = await fetch(
-      mediaURL('content.json'),
-      { cache: 'no-store' }
-    );
-
-    if (!response.ok) {
-      throw new Error('content.json not found: ' + response.status);
+    if (key === "h1" || key === "h2") {
+      element.innerHTML = String(content[key])
+        .split("\n")
+        .map(line => escapeHTML(line))
+        .join("<br>");
+    } else {
+      element.textContent = content[key];
     }
-
-    C = await response.json();
-
-    order = (C.order || '1,2,3,4,5,6,7,8,9,10,11,12')
-      .split(',')
-      .map(Number);
-
-    // TEXT CONTENT
-    $$('[data-t]').forEach(e => {
-      e.textContent = C[e.dataset.t] ?? '';
-    });
-
-    // IMAGES
-    $$('[data-img]').forEach(img => {
-      loadImage(img, C[img.dataset.img]);
-    });
-
-    // TIMELINE AND FUN
-    [
-      ['timeline', 'timeline'],
-      ['fun', 'fun']
-    ].forEach(([id, key]) => {
-      const target = $('#' + id);
-      target.textContent = '';
-
-      (C[key] || []).forEach((item, i) => {
-        const li = el('li', { textContent: item });
-
-        li.style.setProperty('--i', i);
-        target.append(li);
-      });
-    });
-
-    // GIFT GAME
-    $('#gifts').textContent = '';
-
-    (C.gifts || []).forEach((message, i) => {
-      const button = el('button', {
-        textContent: '🎁',
-        ariaLabel: 'Gift ' + (i + 1)
-      });
-
-      button.onclick = () => {
-        button.textContent = '💝';
-        button.className = 'open';
-        $('#reveal').textContent = message;
-      };
-
-      $('#gifts').append(button);
-    });
-
-    // VIDEO
-    loadVideo();
-
-    // MUSIC
-    loadMusic();
-
-    // BACKGROUND IMAGES
-    for (const [id, path] of Object.entries(C.backgrounds || {})) {
-      if (path) {
-        const section = $('#s' + id);
-
-        if (section) {
-          section.style.backgroundImage =
-            `linear-gradient(#080D2099,#080D2099),url("${mediaURL(path)}")`;
-        }
-      }
-    }
-
-    // GALLERY
-    photos();
-
-    // FIRST SECTION
-    show(0);
-
-    // AUTO GALLERY
-    clearInterval(galleryTimer);
-
-    galleryTimer = setInterval(() => {
-      if (
-        $('#s3').classList.contains('on') &&
-        !$('#viewer').open &&
-        (C.photos || []).length > 4
-      ) {
-        first = (first + 1) % C.photos.length;
-        photos();
-      }
-    }, 5000);
-
-    console.log('CHRISTMAS WEBSITE LOADED SUCCESSFULLY ❤️');
-
-  } catch (error) {
-    console.error('WEBSITE ERROR:', error);
-
-    document.body.innerHTML =
-      '<h2>Unable to load Christmas website content.</h2>' +
-      '<p>Please check content.json and GitHub Pages.</p>';
-  }
-}
-
-// NAVIGATION BUTTONS
-$$('.next').forEach(button => {
-  button.onclick = () => show(page + 1);
-});
-
-$('#prev').onclick = () => show(page - 1);
-
-$('#home').onclick = $('#again').onclick = () => show(0);
-
-// GALLERY BUTTONS
-$('#gn').onclick = () => {
-  if (C.photos?.length) {
-    first = (first + 1) % C.photos.length;
-    photos();
-  }
-};
-
-$('#gp').onclick = () => {
-  if (C.photos?.length) {
-    first = (first - 1 + C.photos.length) % C.photos.length;
-    photos();
-  }
-};
-
-// GIFT RESET
-$('#replay').onclick = () => {
-  $$('#gifts button').forEach(button => {
-    button.textContent = '🎁';
-    button.className = '';
   });
 
-  $('#reveal').textContent = '';
-};
-
-// LOVE LETTER
-$('#env').onclick = () => {
-  $('#letter').hidden = false;
-  $('#env').hidden = true;
-};
-
-// SNOW GLOBE
-function shakeGlobe() {
-  const globe = $('#globe');
-
-  globe.classList.remove('shake');
-  void globe.offsetWidth;
-  globe.classList.add('shake');
-
-  for (let i = 0; i < 35; i++) {
-    const dot = el('i', { textContent: '•' });
-
-    dot.style.cssText =
-      `position:absolute;left:${Math.random() * 100}%;top:0;color:#E9BC73`;
-
-    globe.append(dot);
-
-    dot.animate(
-      [{ top: '0' }, { top: '100%' }],
-      { duration: 1500 + Math.random() * 2000 }
-    ).onfinish = () => dot.remove();
+  const openButton = $("#openButton");
+  if (openButton && content.open) {
+    openButton.textContent = content.open;
   }
 }
 
-$('#globe').onclick = shakeGlobe;
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
+}
 
-$('#globe').onkeydown = e => {
-  if (e.key === 'Enter' || e.key === ' ') {
-    e.preventDefault();
-    shakeGlobe();
-  }
-};
+function loadImages() {
+  $$("[data-img]").forEach(img => {
+    const key = img.dataset.img;
+    const filename = content[key];
 
-// FORGIVENESS ANSWERS
-$$('[data-a]').forEach(button => {
-  button.onclick = () => {
-    $('#answer').textContent = C[button.dataset.a] || '';
-  };
-});
-
-// MUSIC CONTROLS
-const audio = $('#audio');
-const musicButton = $('#music');
-const volume = $('#vol');
-
-audio.volume = Number(volume.value);
-
-volume.oninput = e => {
-  audio.volume = Number(e.target.value);
-};
-
-musicButton.onclick = async () => {
-  if (audio.paused) {
-    try {
-      await audio.play();
-
-      musicButton.textContent = '❚❚';
-      musicButton.setAttribute('aria-label', 'Pause music');
-
-    } catch (error) {
-      alert('Music could not play. Check music.mp3.');
-      console.error(error);
+    if (!filename) {
+      img.hidden = true;
+      return;
     }
-  } else {
+
+    img.hidden = false;
+    img.onerror = () => {
+      img.hidden = true;
+      console.error(`Image could not be loaded: ${filename}`);
+      if (key === "cartoon") {
+        setText("cartoonStatus", `Cartoon image not found: ${filename}`);
+      }
+    };
+
+    img.onload = () => {
+      if (key === "cartoon") {
+        setText("cartoonStatus", "");
+      }
+    };
+
+    img.src = mediaURL(filename);
+  });
+}
+
+function loadGallery() {
+  const gallery = $("#gallery");
+  if (!gallery) return;
+
+  gallery.innerHTML = "";
+
+  (content.photos || []).forEach((entry, index) => {
+    const parts = String(entry).split("|");
+    const filename = (parts[0] || "").trim();
+    const caption = (parts[1] || `Memory ${index + 1}`).trim();
+
+    if (!filename) return;
+
+    const card = document.createElement("div");
+    card.className = "photo-card";
+    card.style.setProperty("--tilt", `${index % 2 === 0 ? -2 : 2}deg`);
+
+    const image = document.createElement("img");
+    image.src = mediaURL(filename);
+    image.alt = caption;
+    image.loading = "lazy";
+
+    image.onerror = () => {
+      image.alt = `Could not load ${filename}`;
+      image.style.display = "none";
+      const error = document.createElement("p");
+      error.textContent = `Image not found: ${filename}`;
+      card.appendChild(error);
+    };
+
+    const label = document.createElement("p");
+    label.textContent = caption;
+
+    card.append(image, label);
+    gallery.appendChild(card);
+  });
+}
+
+function loadTimeline() {
+  const timeline = $("#timeline");
+  if (!timeline) return;
+
+  timeline.innerHTML = "";
+
+  (content.timeline || []).forEach(item => {
+    const element = document.createElement("div");
+    element.className = "timeline-item";
+    element.textContent = item;
+    timeline.appendChild(element);
+  });
+}
+
+function loadFun() {
+  const container = $("#fun");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  (content.fun || []).forEach(item => {
+    const element = document.createElement("div");
+    element.className = "wish-item";
+    element.textContent = item;
+    container.appendChild(element);
+  });
+}
+
+function loadLetter() {
+  const letter = $("#letter");
+  if (!letter) return;
+
+  letter.innerHTML = "";
+
+  const paragraphs = String(content.letter || "").split("\n\n");
+
+  paragraphs.forEach(paragraph => {
+    const p = document.createElement("p");
+    p.textContent = paragraph;
+    letter.appendChild(p);
+  });
+}
+
+function loadGifts() {
+  const container = $("#gifts");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  (content.gifts || []).forEach((gift, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "gift-choice";
+    button.textContent = `🎁 ${gift}`;
+
+    button.addEventListener("click", () => {
+      $$(".gift-choice").forEach(item => item.classList.remove("selected"));
+      button.classList.add("selected");
+
+      const result = $("#giftResult");
+      if (result) {
+        result.textContent = "A little gift from my heart, just for you. ❤️";
+      }
+
+      createHeartBurst();
+    });
+
+    container.appendChild(button);
+  });
+}
+
+function loadVideo() {
+  const video = $("#video");
+  if (!video) return;
+
+  if (!content.video) {
+    setText("videoStatus", "No video filename was provided in content.json.");
+    return;
+  }
+
+  video.src = mediaURL(content.video);
+
+  if (content.poster) {
+    video.poster = mediaURL(content.poster);
+  }
+
+  video.addEventListener("error", () => {
+    const error = video.error;
+    const reason = error
+      ? `Video error code: ${error.code}`
+      : "The video could not be loaded.";
+
+    setText(
+      "videoStatus",
+      `${reason} Check that ${content.video} exists in the repository root and is an MP4 video.`
+    );
+  });
+
+  video.addEventListener("loadedmetadata", () => {
+    setText("videoStatus", "Your special video is ready. ❤️");
+  });
+
+  video.load();
+}
+
+function loadMusic() {
+  const audio = $("#audio");
+  if (!audio) return;
+
+  if (!content.music) {
+    setText("musicLabel", "No song selected");
+    return;
+  }
+
+  audio.src = mediaURL(content.music);
+  audio.load();
+
+  audio.addEventListener("error", () => {
+    setText("musicLabel", "Song file not found");
+    console.error("Could not load music:", content.music);
+  });
+}
+
+async function toggleMusic() {
+  const audio = $("#audio");
+  if (!audio || !audio.src) return;
+
+  if (musicPlaying) {
     audio.pause();
-
-    musicButton.textContent = '♫';
-    musicButton.setAttribute('aria-label', 'Play music');
+    musicPlaying = false;
+    setText("musicIcon", "♫");
+    setText("musicLabel", "Play music");
+    return;
   }
-};
 
-audio.onpause = () => {
-  musicButton.textContent = '♫';
-};
-
-audio.onplay = () => {
-  musicButton.textContent = '❚❚';
-};
-
-// SNOW, HEARTS AND FIREWORKS
-const canvas = $('#sky');
-const ctx = canvas.getContext('2d');
-
-let W, H;
-let sparks = [];
-
-const random = Math.random;
-
-function resizeCanvas() {
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
-
-  W = window.innerWidth;
-  H = window.innerHeight;
-
-  canvas.width = W * ratio;
-  canvas.height = H * ratio;
-
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  try {
+    await audio.play();
+    musicPlaying = true;
+    setText("musicIcon", "❚❚");
+    setText("musicLabel", "Pause music");
+  } catch (error) {
+    console.error("Music playback failed:", error);
+    setText("musicLabel", "Tap to try again");
+  }
 }
 
-resizeCanvas();
+function openLetter() {
+  const envelope = $("#env");
+  const paper = $("#letterPaper");
 
-window.addEventListener('resize', resizeCanvas);
+  envelope?.classList.add("opened");
+  paper?.classList.add("show");
 
-const particles = Array.from({ length: 110 }, (_, i) => ({
-  x: random(),
-  y: random(),
-  r: 1 + random() * 2,
-  k: i < 80 ? 'snow' : i < 92 ? 'heart' : 'gold'
-}));
+  createHeartBurst();
+}
 
-function draw() {
-  ctx.clearRect(0, 0, W, H);
+function setupNavigation() {
+  $$("[data-next]").forEach(button => {
+    button.addEventListener("click", () => {
+      const next = Number(button.dataset.next);
+      if (next >= 1 && next <= 12) showPage(next);
+    });
+  });
+}
 
-  for (const p of particles) {
-    p.y += p.k === 'snow' ? p.r * .0006 : -.0007;
-    p.y = (p.y + 1) % 1;
+function setupAnswers() {
+  $("#yesButton")?.addEventListener("click", () => {
+    setText("answerResult", content.yes || "Thank you. ❤️");
+    createHeartBurst();
+  });
 
-    const px = p.x * W + Math.sin(p.y * 20) * 12;
-    const py = p.y * H;
+  $("#maybeButton")?.addEventListener("click", () => {
+    setText("answerResult", content.maybe || "Take all the time you need. ♡");
+  });
 
-    ctx.fillStyle =
-      p.k === 'snow' ? '#F8FAFFcc' :
-      p.k === 'gold' ? '#E9BC73' :
-      '#FF4D8D99';
+  $("#skipButton")?.addEventListener("click", () => {
+    setText("answerResult", content.skip || "No answer needed. ♡");
+  });
+}
 
-    if (p.k === 'heart') {
-      ctx.font = p.r * 7 + 'px serif';
-      ctx.fillText('♥', px, py);
-    } else {
+/* Floating heart animation */
+function createHeartBurst() {
+  const symbols = ["❤️", "💕", "💗", "♡", "✨"];
+
+  for (let i = 0; i < 14; i++) {
+    const heart = document.createElement("span");
+    heart.className = "floating-heart";
+    heart.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+
+    heart.style.left = `${35 + Math.random() * 30}%`;
+    heart.style.top = `${45 + Math.random() * 20}%`;
+    heart.style.setProperty("--drift", `${(Math.random() - 0.5) * 260}px`);
+    heart.style.setProperty("--duration", `${1.8 + Math.random() * 1.5}s`);
+
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 3500);
+  }
+}
+
+/* Small glowing particles in the background */
+function setupCanvas() {
+  const canvas = $("#sky");
+  if (!canvas) return;
+
+  const ctx = canvas.getContext("2d");
+  let width = 0;
+  let height = 0;
+  let particles = [];
+
+  function resize() {
+    width = canvas.width = window.innerWidth * devicePixelRatio;
+    height = canvas.height = window.innerHeight * devicePixelRatio;
+    canvas.style.width = `${window.innerWidth}px`;
+    canvas.style.height = `${window.innerHeight}px`;
+
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+
+    particles = Array.from({ length: 45 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      radius: Math.random() * 2 + 0.5,
+      speed: Math.random() * 0.5 + 0.15,
+      alpha: Math.random() * 0.6 + 0.2
+    }));
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    particles.forEach(particle => {
+      particle.y -= particle.speed;
+
+      if (particle.y < -5) {
+        particle.y = window.innerHeight + 5;
+        particle.x = Math.random() * window.innerWidth;
+      }
+
       ctx.beginPath();
-      ctx.arc(px, py, p.r, 0, Math.PI * 2);
+      ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 220, 160, ${particle.alpha})`;
       ctx.fill();
-    }
+    });
+
+    requestAnimationFrame(animate);
   }
 
-  if ($('#s11').classList.contains('on') && random() < .03) {
-    const cx = random() * W;
-    const cy = random() * H * .4;
-
-    const color = random() < .5 ? '#FF76AD' : '#E9BC73';
-
-    for (let i = 0; i < 50; i++) {
-      const angle = i / 50 * Math.PI * 2;
-      const speed = 1 + random() * 2;
-
-      sparks.push({
-        x: cx,
-        y: cy,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        t: 70,
-        color
-      });
-    }
-  }
-
-  sparks = sparks.filter(s => s.t-- > 0);
-
-  for (const s of sparks) {
-    s.x += s.vx;
-    s.y += s.vy += .02;
-
-    ctx.fillStyle = s.color;
-    ctx.fillRect(s.x, s.y, 3, 3);
-  }
-
-  requestAnimationFrame(draw);
+  window.addEventListener("resize", resize);
+  resize();
+  animate();
 }
 
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  draw();
+async function startWebsite() {
+  try {
+    const response = await fetch(mediaURL("content.json"), { cache: "no-cache" });
+
+    if (!response.ok) {
+      throw new Error(`Could not load content.json: ${response.status}`);
+    }
+
+    content = await response.json();
+
+    loadText();
+    loadImages();
+    loadGallery();
+    loadTimeline();
+    loadFun();
+    loadLetter();
+    loadGifts();
+    loadVideo();
+    loadMusic();
+
+    setupNavigation();
+    setupAnswers();
+
+    $("#music")?.addEventListener("click", toggleMusic);
+    $("#env")?.addEventListener("click", openLetter);
+
+    showPage(1);
+    setupCanvas();
+
+  } catch (error) {
+    console.error(error);
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<p style="position:fixed;bottom:10px;left:10px;right:10px;z-index:99;background:#651b38;padding:12px;border-radius:8px;color:white;text-align:center">Website content could not load. Please check that content.json is valid and uploaded beside index.html.</p>'
+    );
+  }
 }
 
-// START WEBSITE
-initialize();
+document.addEventListener("DOMContentLoaded", startWebsite);
