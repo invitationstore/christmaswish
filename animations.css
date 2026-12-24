@@ -23,6 +23,30 @@
   }
 }
 
+/*floating-heart */
+.floating-heart {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  font-size: 24px;
+  animation: heartRise var(--duration, 2s) ease-out forwards;
+}
+
+@keyframes heartRise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 20px) scale(.5);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift, 0px), -180px) scale(1.5) rotate(25deg);
+  }
+}
+
+
 /* Floating Christmas decorations */
 .hero-decoration {
   animation: decorationFloat 4s ease-in-out infinite;
