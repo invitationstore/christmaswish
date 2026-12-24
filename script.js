@@ -14,7 +14,7 @@ let page = 0;
 let first = 0;
 let galleryTimer;
 
-// Resolve files relative to the current GitHub Pages website.
+// MEDIA URL
 const mediaURL = path => {
   if (!path) return '';
   return new URL(path, document.baseURI).href;
@@ -41,11 +41,20 @@ const show = i => {
 
 // IMAGE LOADING
 function loadImage(img, path) {
-  if (!path) return;
+  if (!path) {
+    img.hidden = true;
+    return;
+  }
+
+  img.hidden = false;
 
   img.onerror = () => {
-    console.error('Image failed to load:', path);
+    console.error('IMAGE FAILED:', path);
     img.classList.add('media-missing');
+  };
+
+  img.onload = () => {
+    img.classList.remove('media-missing');
   };
 
   img.src = mediaURL(path);
@@ -65,7 +74,9 @@ function photos() {
 
   for (let i = 0; i < Math.min(4, list.length); i++) {
     const item = list[(first + i) % list.length];
-    const [src, caption = ''] = item.split('|').map(v => v.trim());
+
+    const [src, caption = ''] =
+      item.split('|').map(v => v.trim());
 
     const img = el('img', {
       alt: caption || 'Our memory',
@@ -82,6 +93,8 @@ function photos() {
     );
 
     const open = () => {
+      if (!img.src || img.classList.contains('media-missing')) return;
+
       $('#viewer img').src = img.src;
       $('#viewer p').textContent = caption;
       $('#viewer').showModal();
@@ -100,7 +113,99 @@ function photos() {
   }
 }
 
-// MAIN CONTENT LOADING
+// VIDEO LOADER
+function loadVideo() {
+  const video = $('#video');
+  const videoError = $('#videoError');
+
+  videoError.hidden = true;
+  video.pause();
+
+  video.removeAttribute('src');
+  video.removeAttribute('poster');
+
+  video.load();
+
+  if (!C.video) {
+    videoError.textContent = 'No video filename provided in content.json.';
+    videoError.hidden = false;
+    return;
+  }
+
+  if (C.poster) {
+    video.poster = mediaURL(C.poster);
+  }
+
+  const videoPath = mediaURL(C.video);
+
+  console.log('Loading video:', videoPath);
+
+  video.onerror = () => {
+    const error = video.error;
+
+    const messages = {
+      1: 'Video loading was cancelled.',
+      2: 'Network error. Check the video URL and GitHub Pages.',
+      3: 'Video decoding failed. Convert to H.264 MP4.',
+      4: 'Video format or URL is not supported.'
+    };
+
+    videoError.textContent =
+      (messages[error?.code] || 'Unknown video error') +
+      ' File: ' + C.video;
+
+    videoError.hidden = false;
+
+    console.error('VIDEO ERROR:', {
+      code: error?.code,
+      message: error?.message,
+      url: video.currentSrc
+    });
+  };
+
+  video.onloadedmetadata = () => {
+    console.log('VIDEO METADATA LOADED');
+    console.log('Duration:', video.duration);
+    console.log('Resolution:', video.videoWidth, video.videoHeight);
+
+    videoError.hidden = true;
+  };
+
+  video.oncanplay = () => {
+    console.log('VIDEO READY TO PLAY');
+    videoError.hidden = true;
+  };
+
+  video.src = videoPath;
+  video.load();
+}
+
+// MUSIC LOADER
+function loadMusic() {
+  const audio = $('#audio');
+
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+
+  if (!C.music) {
+    console.warn('No music file specified.');
+    return;
+  }
+
+  audio.src = mediaURL(C.music);
+  audio.load();
+
+  audio.onerror = () => {
+    console.error('MUSIC ERROR:', {
+      file: C.music,
+      url: audio.currentSrc,
+      code: audio.error?.code
+    });
+  };
+}
+
+// MAIN CONTENT
 async function initialize() {
   try {
     const response = await fetch(
@@ -109,7 +214,7 @@ async function initialize() {
     );
 
     if (!response.ok) {
-      throw new Error('Could not find content.json');
+      throw new Error('content.json not found: ' + response.status);
     }
 
     C = await response.json();
@@ -118,7 +223,7 @@ async function initialize() {
       .split(',')
       .map(Number);
 
-    // TEXT
+    // TEXT CONTENT
     $$('[data-t]').forEach(e => {
       e.textContent = C[e.dataset.t] ?? '';
     });
@@ -128,7 +233,7 @@ async function initialize() {
       loadImage(img, C[img.dataset.img]);
     });
 
-    // TIMELINE AND FUN LISTS
+    // TIMELINE AND FUN
     [
       ['timeline', 'timeline'],
       ['fun', 'fun']
@@ -138,6 +243,7 @@ async function initialize() {
 
       (C[key] || []).forEach((item, i) => {
         const li = el('li', { textContent: item });
+
         li.style.setProperty('--i', i);
         target.append(li);
       });
@@ -162,37 +268,10 @@ async function initialize() {
     });
 
     // VIDEO
-    const video = $('#video');
-    const videoError = $('#videoError');
-
-    videoError.hidden = true;
-
-    if (C.video) {
-      if (C.poster) {
-        video.poster = mediaURL(C.poster);
-      }
-
-      video.src = mediaURL(C.video);
-      video.load();
-
-      video.addEventListener('error', () => {
-        videoError.textContent =
-          'Video could not be loaded. Check video.mp4 and its format.';
-        videoError.hidden = false;
-      }, { once: true });
-    }
+    loadVideo();
 
     // MUSIC
-    const audio = $('#audio');
-
-    if (C.music) {
-      audio.src = mediaURL(C.music);
-      audio.load();
-    }
-
-    audio.addEventListener('error', () => {
-      console.error('Music could not be loaded:', C.music);
-    });
+    loadMusic();
 
     // BACKGROUND IMAGES
     for (const [id, path] of Object.entries(C.backgrounds || {})) {
@@ -212,7 +291,7 @@ async function initialize() {
     // FIRST SECTION
     show(0);
 
-    // AUTOMATIC GALLERY
+    // AUTO GALLERY
     clearInterval(galleryTimer);
 
     galleryTimer = setInterval(() => {
@@ -226,8 +305,10 @@ async function initialize() {
       }
     }, 5000);
 
+    console.log('CHRISTMAS WEBSITE LOADED SUCCESSFULLY ❤️');
+
   } catch (error) {
-    console.error(error);
+    console.error('WEBSITE ERROR:', error);
 
     document.body.innerHTML =
       '<h2>Unable to load Christmas website content.</h2>' +
@@ -259,7 +340,7 @@ $('#gp').onclick = () => {
   }
 };
 
-// RESET GIFTS
+// GIFT RESET
 $('#replay').onclick = () => {
   $$('#gifts button').forEach(button => {
     button.textContent = '🎁';
@@ -314,7 +395,7 @@ $$('[data-a]').forEach(button => {
   };
 });
 
-// MUSIC CONTROL
+// MUSIC CONTROLS
 const audio = $('#audio');
 const musicButton = $('#music');
 const volume = $('#vol');
@@ -329,14 +410,17 @@ musicButton.onclick = async () => {
   if (audio.paused) {
     try {
       await audio.play();
+
       musicButton.textContent = '❚❚';
       musicButton.setAttribute('aria-label', 'Pause music');
+
     } catch (error) {
-      alert('Music could not play. Please check music.mp3.');
+      alert('Music could not play. Check music.mp3.');
       console.error(error);
     }
   } else {
     audio.pause();
+
     musicButton.textContent = '♫';
     musicButton.setAttribute('aria-label', 'Play music');
   }
@@ -372,6 +456,7 @@ function resizeCanvas() {
 }
 
 resizeCanvas();
+
 window.addEventListener('resize', resizeCanvas);
 
 const particles = Array.from({ length: 110 }, (_, i) => ({
@@ -409,6 +494,7 @@ function draw() {
   if ($('#s11').classList.contains('on') && random() < .03) {
     const cx = random() * W;
     const cy = random() * H * .4;
+
     const color = random() < .5 ? '#FF76AD' : '#E9BC73';
 
     for (let i = 0; i < 50; i++) {
