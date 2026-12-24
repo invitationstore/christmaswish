@@ -1,20 +1,99 @@
+
 {
-"order":"1,2,3,4,5,6,7,8,9,10,11,12",
-"h1":"Merry\nChristmas","name":"Krithika ❤️","intro":"A special Christmas message just for you...","open":"Open your gift →",
-"h2":"To my dearest\nKrithika ❤️","welcome":"In this special Christmas season, I just want you to know...\n\nYou mean the world to me. ❤️","closing":"Merry Christmas,\nMy Love ♡","welcomePhoto":"media/welcome.jpg",
-"h3":"Our Beautiful Memories ♡","memories":"Every moment with you...\nis a treasure ❤️",
-"photos":["media/1.jpg | A day I love","media/2.jpg | Us","media/3.jpg | That evening","media/4.jpg | Always"],
-"h4":"Our Love Story... ♡","story":"From the day we met,\nto today, and forever...\n\nYou made my life brighter,\nhappier and more special. ❤️",
-"timeline":["♡ We Met","♡ We Talked","🎁 We Fell in Love","∞ Forever"],
-"letter":"My Dearest Krithika,\n\nThis Christmas, I wish you...\n• Endless Happiness\n• Good Health\n• Success in Everything\n• A Life Full of Love\n\nMost importantly,\nI wish to be by your side.\nAlways. ❤️\n\nMerry Christmas, My Love ♡\nLinuka",
-"h6":"A Special Video Message","videoText":"I made this little video\njust for you...\n\nBecause you mean\neverything to me. ❤️","video":"media/video.mp4","poster":"media/poster.jpg",
-"h7":"A Little Fun With You ♡","fun":["Watch a Christmas movie together","Travel the world together","Grow old together","Keep loving each other forever ♡"],"always":"You + Me = Always ♡","cartoon":"",
-"h8":"Let’s Play a Little Game! ♡","guess":"Guess the Christmas Gift for Your Love! 🎁","hint":"It’s something you’ll really love... ♡",
-"gifts":["A warm hug, whenever you want one 🤗","A movie night, your choice 🎬","A dinner together, my treat 🍰"],
-"h9":"Our Future... ♡","future":"More travels...\nMore memories...\nA lifetime together... ❤️","futurePhoto":"media/future.jpg","futureCaption":"Together... Forever ♡",
-"h10":"Merry Christmas, Krithika ❤️","final":"Thank you for being you...\nI hope this card brings a smile to your face, just like you bring happiness to my life.\nI may have made mistakes, but my love for you has never changed.\nI genuinely wish you happiness, peace, and beautiful moments.\nLet’s create more beautiful memories together. ♡","love":"I Love You ❤️",
-"finale":"I Love You\nKrithika ❤️","holidays":"Merry Christmas & Happy Holidays! ♡",
-"h12":"Will you forgive me? ❤️","yes":"Thank you. I’m so happy. Merry Christmas, Krithika ❤️","maybe":"That’s completely okay. Take all the time you need. ♡","skip":"No answer needed. Thank you for seeing this. ♡","end":"No matter what... I genuinely wish you happiness. ❤️",
-"music":"media/music.mp3",
-"backgrounds":{"1":"","10":"","11":""}
+  "order": "1,2,3,4,5,6,7,8,9,10,11,12",
+
+  "h1": "Merry\nChristmas",
+  "name": "Krithika ❤️",
+  "intro": "A special Christmas message just for you...",
+  "open": "Open your gift →",
+
+  "h2": "To my dearest\nKrithika ❤️",
+  "welcome": "In this special Christmas season, I just want you to know...\n\nYou mean the world to me. ❤️",
+  "closing": "Merry Christmas,\nMy Love ♡",
+
+  "welcomePhoto": "welcome.jpg",
+
+  "h3": "Our Beautiful Memories ♡",
+  "memories": "Every moment with you...\nis a treasure ❤️",
+
+  "photos": [
+    "1.jpg | A day I love",
+    "2.jpg | Us",
+    "3.jpg | That evening",
+    "4.jpg | Always"
+  ],
+
+  "h4": "Our Love Story... ♡",
+  "story": "From the day we met,\nto today, and forever...\n\nYou made my life brighter,\nhappier and more special. ❤️",
+
+  "timeline": [
+    "♡ We Met",
+    "♡ We Talked",
+    "🎁 We Fell in Love",
+    "∞ Forever"
+  ],
+
+  "letter": "My Dearest Krithika,\n\nThis Christmas, I wish you...\n• Endless Happiness\n• Good Health\n• Success in Everything\n• A Life Full of Love\n\nMost importantly,\nI wish to be by your side.\nAlways. ❤️\n\nMerry Christmas, My Love ♡\nLinuka",
+
+  "h6": "A Special Video Message",
+  "videoText": "I made this little video\njust for you...\n\nBecause you mean\neverything to me. ❤️",
+
+  "video": "video.mp4",
+  "poster": "poster.jpg",
+
+  "h7": "A Little Fun With You ♡",
+  "fun": [
+    "Watch a Christmas movie together",
+    "Travel the world together",
+    "Grow old together",
+    "Keep loving each other forever ♡"
+  ],
+
+  "always": "You + Me = Always ♡",
+  "cartoon": "cartoon-couple.png",
+
+  "h8": "Let’s Play a Little Game! ♡",
+  "guess": "Guess the Christmas Gift for Your Love! 🎁",
+  "hint": "It’s something you’ll really love... ♡",
+
+  "gifts": [
+    "A warm hug, whenever you want one 🤗",
+    "A movie night, your choice 🎬",
+    "A dinner together, my treat 🍰"
+  ],
+
+  "h9": "Our Future... ♡",
+  "future": "More travels...\nMore memories...\nA lifetime together... ❤️",
+  "futurePhoto": "future.jpg",
+  "futureCaption": "Together... Forever ♡",
+
+  "h10": "Merry Christmas, Krithika ❤️",
+  "final": "Thank you for being you...\nI hope this card brings a smile to your face, just like you bring happiness to my life.\nI may have made mistakes, but my love for you has never changed.\nI genuinely wish you happiness, peace, and beautiful moments.\nLet’s create more beautiful memories together. ♡",
+  "love": "I Love You ❤️",
+
+  "finale": "I Love You\nKrithika ❤️",
+  "holidays": "Merry Christmas & Happy Holidays! ♡",
+
+  "h12": "Will you forgive me? ❤️",
+  "yes": "Thank you. I’m so happy. Merry Christmas, Krithika ❤️",
+  "maybe": "That’s completely okay. Take all the time you need. ♡",
+  "skip": "No answer needed. Thank you for seeing this. ♡",
+  "end": "No matter what... I genuinely wish you happiness. ❤️",
+
+  "music": "music.mp3",
+
+  "backgrounds": {
+    "1": "",
+    "2": "",
+    "3": "",
+    "4": "",
+    "5": "",
+    "6": "",
+    "7": "",
+    "8": "",
+    "9": "",
+    "10": "",
+    "11": "",
+    "12": ""
+  }
 }
