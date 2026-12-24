@@ -4,23 +4,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#071b17">
+  <meta name="theme-color" content="#071d18">
   <title>Merry Christmas, Krithika ❤️</title>
-
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="animations.css">
 </head>
-
 <body>
+
   <canvas id="sky"></canvas>
-  <div class="snow-layer" aria-hidden="true"></div>
+  <div class="snow-layer"></div>
 
   <header class="topbar">
-    <div class="brand">For Krithika ❤️</div>
-    <button id="music" class="music-button" type="button">
-      <span id="musicIcon">♫</span>
-      <span id="musicLabel">Play Music</span>
-    </button>
+    <div class="brand">🎄 A Christmas Surprise</div>
+    <button id="musicButton" class="music-button">♫ Play Music</button>
   </header>
 
   <main>
@@ -28,185 +24,221 @@
     <!-- PAGE 1 -->
     <section class="page active" id="page1">
       <div class="hero">
-        <div class="eyebrow">A little Christmas surprise</div>
+        <p class="small-heading">A little Christmas surprise for</p>
         <h1>Merry<br>Christmas</h1>
         <h2>Krithika ❤️</h2>
-        <p>A special Christmas message just for you...</p>
-        <button class="primary-button" data-next="2">Open your gift →</button>
+        <p class="intro">A little something made with love, just for you.</p>
+        <img src="welcome.jpg" class="welcome-image" alt="Christmas memory">
+        <button class="main-button next">Open Your Gift →</button>
       </div>
     </section>
 
     <!-- PAGE 2 -->
     <section class="page" id="page2">
       <div class="content-card">
-        <div class="eyebrow">A special message</div>
-        <h2>To my dearest<br>Krithika ❤️</h2>
-        <p>
-          In this special Christmas season, I wanted to make
-          something meaningful for you.
+        <p class="small-heading">A special message</p>
+        <h1>To my dearest<br>Krithika ❤️</h1>
+        <p class="paragraph">
+          Christmas is a time for love, happiness, and beautiful memories.
+          I wanted to make a little place where I could share some words
+          and memories with you.
         </p>
-        <img data-img="welcomePhoto" alt="A special memory" class="main-photo">
-        <button class="primary-button" data-next="3">Continue →</button>
+        <img src="1.jpg" class="memory-image" alt="Memory one">
+        <button class="main-button next">Continue →</button>
       </div>
     </section>
 
     <!-- PAGE 3 -->
     <section class="page" id="page3">
       <div class="content-card">
-        <div class="eyebrow">Beautiful memories</div>
-        <h2>Little moments, big memories ❤️</h2>
-        <p>Some moments will always remain special.</p>
-        <div id="gallery" class="gallery"></div>
-        <button class="primary-button" data-next="4">Next →</button>
+        <p class="small-heading">Beautiful memories</p>
+        <h1>Little moments ❤️</h1>
+        <p class="paragraph">
+          Sometimes the smallest moments become the memories we keep
+          closest to our hearts.
+        </p>
+        <div class="gallery">
+          <img src="1.jpg" alt="Memory 1">
+          <img src="2.jpg" alt="Memory 2">
+          <img src="3.jpg" alt="Memory 3">
+          <img src="4.jpg" alt="Memory 4">
+        </div>
+        <button class="main-button next">Next →</button>
       </div>
     </section>
 
     <!-- PAGE 4 -->
     <section class="page" id="page4">
       <div class="content-card">
-        <div class="eyebrow">Our story</div>
-        <h2>A journey of memories</h2>
-        <div id="timeline" class="timeline"></div>
-        <button class="primary-button" data-next="5">Continue →</button>
+        <p class="small-heading">A little reminder</p>
+        <h1>You are special ✨</h1>
+        <img src="2.jpg" class="memory-image" alt="Special memory">
+        <p class="paragraph">
+          I hope you never forget how special you are and how much
+          happiness you deserve.
+        </p>
+        <button class="main-button next">Continue →</button>
       </div>
     </section>
 
     <!-- PAGE 5 -->
     <section class="page" id="page5">
       <div class="content-card">
-        <div class="eyebrow">Something from my heart</div>
-        <h2>A letter for you ❤️</h2>
-
-        <div class="envelope" id="envelope">
-          <div class="envelope-icon">💌</div>
-          <p>You've got a letter</p>
-          <button id="openLetter" class="primary-button" type="button">
-            Open letter
-          </button>
+        <p class="small-heading">A little journey</p>
+        <h1>Moments to remember</h1>
+        <div class="timeline">
+          <div class="timeline-item">
+            <span>❤️</span>
+            <h3>Beautiful beginnings</h3>
+            <p>Some people enter our lives and leave beautiful memories.</p>
+          </div>
+          <div class="timeline-item">
+            <span>✨</span>
+            <h3>Little memories</h3>
+            <p>Every laugh, smile, and little moment has its own meaning.</p>
+          </div>
+          <div class="timeline-item">
+            <span>🎄</span>
+            <h3>This Christmas</h3>
+            <p>Wishing you a season filled with peace and happiness.</p>
+          </div>
         </div>
-
-        <div id="letter" class="letter hidden">
-          <h3 id="letterTitle"></h3>
-          <p id="letterText"></p>
-        </div>
-
-        <button class="primary-button next-button" data-next="6">
-          Continue →
-        </button>
+        <button class="main-button next">Next →</button>
       </div>
     </section>
 
     <!-- PAGE 6 -->
     <section class="page" id="page6">
       <div class="content-card">
-        <div class="eyebrow">A little video memory</div>
-        <h2>Just for you 🎄</h2>
-
-        <video
-          id="memoryVideo"
-          controls
-          playsinline
-          preload="metadata"
-          poster="poster.jpg">
-          <source src="video.mp4" type="video/mp4">
-          Your browser cannot play this video.
-        </video>
-
-        <p id="videoStatus" class="small-note">
-          Press play to watch.
-        </p>
-
-        <button class="primary-button" data-next="7">Next →</button>
+        <p class="small-heading">A message from my heart</p>
+        <h1>A little letter 💌</h1>
+        <div class="envelope">
+          <div class="envelope-icon">💌</div>
+          <p>There's something I want you to read.</p>
+          <button class="main-button" id="openLetter">Open Letter</button>
+        </div>
+        <div id="letterBox" class="letter-box hidden">
+          <p id="letterText"></p>
+        </div>
+        <button class="main-button next">Continue →</button>
       </div>
     </section>
 
     <!-- PAGE 7 -->
     <section class="page" id="page7">
       <div class="content-card">
-        <div class="eyebrow">Christmas wishes</div>
-        <h2>My wishes for you ✨</h2>
-        <div id="wishes" class="wish-list"></div>
-        <button class="primary-button" data-next="8">Continue →</button>
+        <p class="small-heading">A memory in motion</p>
+        <h1>Our little video 🎬</h1>
+        <p class="paragraph">A small collection of moments.</p>
+        <div class="video-frame">
+          <video
+            id="memoryVideo"
+            controls
+            playsinline
+            preload="metadata"
+            poster="poster.jpg">
+            <source src="video.mp4" type="video/mp4">
+            Your browser cannot play this video.
+          </video>
+        </div>
+        <p class="small-note">
+          If the video doesn't load, check that video.mp4 is in the same folder.
+        </p>
+        <button class="main-button next">Next →</button>
       </div>
     </section>
 
     <!-- PAGE 8 -->
     <section class="page" id="page8">
       <div class="content-card">
-        <div class="eyebrow">A little something cute</div>
-        <h2>A Christmas surprise 🎅</h2>
-
+        <p class="small-heading">A little Christmas magic</p>
+        <h1>Our Christmas cartoon 🎅</h1>
         <img
-          data-img="cartoon"
           id="cartoonImage"
+          src="cartoon-couple.png"
           class="cartoon-image"
           alt="Christmas cartoon couple">
-
-        <p id="cartoonCaption"></p>
-        <button class="primary-button" data-next="9">Next →</button>
+        <p class="paragraph">
+          Sending you a little Christmas magic and lots of smiles. ❤️
+        </p>
+        <button class="main-button next">Continue →</button>
       </div>
     </section>
 
     <!-- PAGE 9 -->
     <section class="page" id="page9">
       <div class="content-card">
-        <div class="eyebrow">A little Christmas game</div>
-        <h2>Choose your gift 🎁</h2>
-
-        <div id="gifts" class="gift-grid"></div>
-        <p id="giftResult"></p>
-
-        <button class="primary-button" data-next="10">Continue →</button>
+        <p class="small-heading">A few little wishes</p>
+        <h1>For you ❤️</h1>
+        <div class="wish-list">
+          <p>✨ May your days be filled with happiness.</p>
+          <p>🌷 May your dreams slowly become reality.</p>
+          <p>❤️ May you always have reasons to smile.</p>
+          <p>🎄 May this Christmas bring you peace and warmth.</p>
+        </div>
+        <button class="main-button next">Next →</button>
       </div>
     </section>
 
     <!-- PAGE 10 -->
     <section class="page" id="page10">
       <div class="content-card">
-        <div class="eyebrow">For the future</div>
-        <h2>Beautiful days ahead ❤️</h2>
-        <img data-img="futurePhoto" class="main-photo" alt="A special photo">
-        <p id="futureText"></p>
-        <button class="primary-button" data-next="11">Next →</button>
+        <p class="small-heading">A little gift</p>
+        <h1>Something for you 🎁</h1>
+        <div class="gift-box">🎁</div>
+        <p class="paragraph">
+          Your gift is a reminder that you deserve all the beautiful
+          things life has to offer.
+        </p>
+        <button class="main-button next">Open the next page →</button>
       </div>
     </section>
 
     <!-- PAGE 11 -->
     <section class="page" id="page11">
       <div class="content-card">
-        <div class="eyebrow">One last wish</div>
-        <h2>My Christmas wish for you ❤️</h2>
-        <p id="finalWish"></p>
-        <div class="big-heart">❤️</div>
-        <button class="primary-button" data-next="12">One last thing →</button>
+        <p class="small-heading">One last wish</p>
+        <h1>Keep smiling, baba ❤️</h1>
+        <img src="4.jpg" class="memory-image" alt="A special memory">
+        <p class="paragraph">
+          Whatever life brings, I genuinely hope it brings you happiness,
+          beautiful opportunities, and everything your heart wishes for.
+        </p>
+        <button class="main-button next">One last thing →</button>
       </div>
     </section>
 
     <!-- PAGE 12 -->
     <section class="page" id="page12">
       <div class="content-card final-card">
-        <div class="eyebrow">From my heart</div>
-        <h2 id="finalHeading">Will you forgive me? ❤️</h2>
-        <p id="finalMessage"></p>
-
+        <p class="small-heading">Merry Christmas, Krithika</p>
+        <h1>With love ❤️</h1>
+        <p class="paragraph">
+          I hope this little surprise made you smile.
+          Have the sweetest Christmas, mage manika. 🎄
+        </p>
+        <div class="final-heart">❤️</div>
+        <h2>Did you like your surprise?</h2>
         <div class="answer-buttons">
-          <button id="yesButton" class="primary-button" type="button">
-            YES ❤️
-          </button>
-
-          <button id="noButton" class="secondary-button" type="button">
-            NO 💔
-          </button>
+          <button class="yes-button" id="yesButton">YES ❤️</button>
+          <button class="no-button" id="noButton">NO 🙈</button>
         </div>
-
-        <p id="answerResult" class="result-message"></p>
+        <p id="answerMessage"></p>
+        <p class="signature">With love, Linuka ❤️</p>
       </div>
     </section>
 
   </main>
 
-  <audio id="audio" loop preload="auto"></audio>
+  <div class="page-controls">
+    <button id="previousButton" class="control-button">← Back</button>
+    <span id="pageNumber">1 / 12</span>
+  </div>
 
-  <script src="script.js" defer></script>
+  <audio id="audio" loop preload="auto">
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+  <script src="script.js"></script>
 </body>
 </html>
