@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>A Christmas Love Surprise for Krithika</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display&family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="animations.css"></head><body>
+<canvas id="sky"></canvas><div class="lights"></div>
+<header><button id="home" aria-label="Home">⌂</button><span><input id="vol" type="range" min="0" max="1" step=".05" value=".5" aria-label="Volume"><button id="music" aria-label="Play music">♫</button></span></header>
+<main>
+<section id="s1"><div class="deco l">🎄</div><div class="deco r">🏡<br>⛄</div><div class="moon"></div><h1 data-t="h1"></h1><h1 class="pink" data-t="name"></h1><p data-t="intro"></p><button class="go next" data-t="open"></button></section>
+<section id="s2" class="split"><figure class="polaroid float hat"><img data-img="welcomePhoto" alt="Us"></figure><div><h2 data-t="h2"></h2><p data-t="welcome"></p><h2 class="pink" data-t="closing"></h2></div></section>
+<section id="s3"><h2 data-t="h3"></h2><div class="row"><button id="gp" aria-label="Previous photos">‹</button><div id="gallery"></div><button id="gn" aria-label="Next photos">›</button></div><p data-t="memories"></p></section>
+<section id="s4" class="split"><div><div id="globe" tabindex="0" role="button" aria-label="Shake the snow globe">👫🎄</div><div class="base">🎀</div></div><div><h2 data-t="h4"></h2><p data-t="story"></p><ol id="timeline"></ol></div></section>
+<section id="s5"><button id="env" class="go">✉️ Open your letter ❤️</button><article id="letter" hidden><p data-t="letter"></p></article></section>
+<section id="s6" class="split"><video id="video" controls playsinline preload="none"></video><div><h2 data-t="h6"></h2><p data-t="videoText"></p><div class="bigheart">♡</div></div></section>
+<section id="s7" class="split"><div class="deco couple"><img data-img="cartoon" alt="Cartoon couple"><span>🧑‍🎄❤️🤶</span></div><div><h2 data-t="h7"></h2><ul id="fun"></ul><h2 class="pink" data-t="always"></h2></div></section>
+<section id="s8"><h2 data-t="h8"></h2><p data-t="guess"></p><div class="row" id="gifts"></div><p id="reveal" class="pink" aria-live="polite"></p><p data-t="hint"></p><button class="go" id="replay">Try again ↻</button></section>
+<section id="s9" class="split"><div><h2 data-t="h9"></h2><p data-t="future"></p></div><figure class="polaroid float"><img data-img="futurePhoto" alt="Our future"><figcaption data-t="futureCaption"></figcaption></figure></section>
+<section id="s10"><div class="deco heartmoon">🤍</div><h2 data-t="h10"></h2><p class="reveal" data-t="final"></p><h2 class="pink" data-t="love"></h2><div class="deco">👩‍❤️‍👨</div></section>
+<section id="s11"><div class="heart"><h1 data-t="finale"></h1></div><p data-t="holidays"></p><div class="deco">🎁🏮🎁🏮🎁</div></section>
+<section id="s12"><div class="deco">⛄💗</div><h2 data-t="h12"></h2><div class="row"><button class="go" data-a="yes">Yes ♡</button><button class="go" data-a="maybe">Maybe… ♡</button><button data-a="skip">Skip</button></div><p id="answer" aria-live="polite"></p><p data-t="end"></p><button class="go" id="again">Replay ↻</button></section>
+</main>
+<nav><button id="prev">‹ Back</button><progress id="bar" max="12"></progress><button class="go next">Next ▶</button></nav>
+<dialog id="viewer"><img alt=""><p></p><form method="dialog"><button>Close</button></form></dialog>
+<audio id="audio" loop></audio><script src="script.js"></script></body></html>
